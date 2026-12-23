@@ -153,7 +153,11 @@ const MID=[
   circ(x,30,24,23,P.k);circ(x,30,24,21,P.y);circ(x,18,14,4,P.o);circ(x,44,32,5,P.o);circ(x,40,11,2,P.o);x.fillStyle=P.w;for(const a of[24,35]){x.beginPath();x.ellipse(a,14,3,9,0,0,7);x.fill()}circ(x,30,27,10,P.w);circ(x,26,26,2,P.r);circ(x,34,26,2,P.r);rect(x,P.p,29,30,3,2);rect(x,P.T,12,37,36,4);rect(x,P.t,12,37,36,2)}
 ].map(f=>{return deco(bake(60,48,ALL,f,1))});
 /* 제비호 : 기본형 + 6단계 특별 형태 8종. q(색, 중심에서 오른쪽 좌표...) 로 그리고 좌우 대칭 */
-function ship(k,draw){return deco(bake(44,42,ALL,x=>{x.translate(22,20);x.scale(k,k);x.translate(0,-15);const q=(c,...v)=>{poly(x,c,...v);poly(x,c,...v.map((n,i)=>i%2?n:-n))},dot=(c,a,b,r)=>{circ(x,a,b,r,c);circ(x,-a,b,r,c)};draw(q,dot,x)},1))}
+// 좌우 기울기 : n -3(왼쪽)~3(오른쪽). 진행 방향 날개는 내려가며 짧고 어둡게, 반대쪽은 들리며 밝게, 기수는 진행 방향으로
+function tilt(c,n){const w=c.width,h=c.height,o=mk(w,h),x=o.getContext('2d'),S=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,im=x.createImageData(w,h),D=im.data,a=Math.abs(n),sg=Math.sign(n),cx=(w-1)/2;
+  for(let y=0;y<h;y++)for(let i=0;i<w;i++){const d=i-cx-Math.round(n*.55*(20-y)/14),dn=d*sg>0,u=Math.round(cx+d/(dn?1-.12*a:1-.04*a)),v=Math.round(y-n*d*.055);if(u<0||v<0||u>=w||v>=h)continue;const q=(v*w+u)*4,t=(y*w+i)*4,f=Math.abs(d)<3?1:dn?1-.09*a:1+.07*a;for(let k=0;k<3;k++)D[t+k]=S[q+k]*f;D[t+3]=S[q+3]}
+  x.putImageData(im,0,0);return o}
+function ship(k,draw){const c=(bake(44,42,ALL,x=>{x.translate(22,20);x.scale(k,k);x.translate(0,-15);const q=(c,...v)=>{poly(x,c,...v);poly(x,c,...v.map((n,i)=>i%2?n:-n))},dot=(c,a,b,r)=>{circ(x,a,b,r,c);circ(x,-a,b,r,c)};draw(q,dot,x)},1));const o=deco(c);o.bank=[-3,-2,-1,0,1,2,3].map(n=>n?deco(tilt(c,n)):o);return o}
 const bodyS=(q,a,b,c,t)=>{q(b,0,18,3,17,8,31,3,26,0,22);q(a,0,1,3,6,4,12,3,19,0,24);q(c,0,8,2.4,11,2,18,0,22);q(t,0,5,2,7,1.6,10,0,10.5);q(P.k,1,4.5,2.4,5.5,2,6.6,1,6)};
 const BASE=(q)=>{q(P.B,2,10,11,14,17,23,9,20,3,20);q(P.b,2,8,10,11,16,20,8,17,3,16);q(P.c,3,9,9,12,13,17,7,14);bodyS(q,P.b,P.B,P.w,P.r)};
 const SHIP=ship(.78,BASE),FORM=[
@@ -166,7 +170,7 @@ const SHIP=ship(.78,BASE),FORM=[
  ship(.95,(q,d)=>{q(P.C,2,7,10,5,16,9,17,18,19,22,8,22,3,20);q(P.c,3,8,9,7,11,10,10,18,4,17);q(P.y,7,18,18.5,18,19.5,22,7,22);q(P.o,8,20,19,20,19.5,22,7,22);bodyS(q,P.C,P.G,P.y,P.o);d(P.y,13,11,2);d(P.y,13,15,1.2)}),    // 범종
  ship(.9,(q,d)=>{q(P.o,2,10,12,12,20,23,10,20,3,20);q(P.y,2,7,11,8,19,19,9,16,3,16);q(P.w,3,9,10,10,14,15,7,13);q(P.r,10,8,14,2,14,11);bodyS(q,P.y,P.o,P.w,P.r)})      // 황금 제비
 ].map(c=>c);
-const squeeze=(c,k)=>{const o=mk(Math.round(c.width*k),c.height),x=o.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(c,0,0,o.width,o.height);return o};for(const c of[SHIP,...FORM])c.bank=squeeze(c,.8);
+
 const BIRD=half('...k/..kB/.kBb/kBBw/BB.w/B..b/..B.');
 
 /* ---------- 배경 5종 (세로로 이어지는 타일) ---------- */
@@ -522,7 +526,8 @@ function step(inp){const p=G.p;if(G.dev)inp={...inp,f:inp.f||dv.f,x:inp.x||dv.x}
   for(const i of G.it){i.t++;i.y+=.6*SK;if(G.clear){i.x+=(p.x-i.x)*.08;i.y+=(p.y-i.y)*.08}i.x+=Math.sin(i.t/25)*.5;if(i.w&&i.t%70==0)i.id=(i.id+1)%7;if(i.y>H+8)i.dead=1;if(!p.dead&&near(i,p,14,14)){i.dead=1;sfx('item');add(500);if(i.w)takeSub(i.id);else takeP()}}
   for(const r of G.rings){r.r+=r.v;if(r.bell){for(const b of G.eb)if((b.x-r.x)**2+(b.y-r.y)**2<r.r*r.r){b.dead=1;add(10)}for(const e of targets())if(!r.hit.has(e)&&(e.x-r.x)**2+(e.y-r.y)**2<(r.r+8)**2){r.hit.add(e);dmg(e,r.bell*2)}}if(r.r>r.m)r.dead=1}
   for(const f of G.fx){f.x+=f.vx;f.y+=f.vy;f.vx*=.95;f.vy*=.95;if(--f.t<=0)f.dead=1}for(const b of G.bolts)if(!--b.t)b.dead=1;
-  for(const k of['es','eb','pb','it','rings','fx','bolts'])G[k]=G[k].filter(o=>!o.dead)}
+  for(const k of['es','eb','pb','it','rings','fx','bolts'])G[k]=G[k].filter(o=>!o.dead)
+  p.bk=p.dead?0:clamp((p.bk||0)+(clamp((p.x-(p.lx??p.x))/1.6,-2.2,2.2)-(p.bk||0))*.15,-1,1);p.lx=p.x;if(Math.abs(p.bk*3-(p.tl||0))>.68)p.tl=Math.round(p.bk*3)} // 경계에서 그림이 떨리지 않게 여유를 둔다
 
 /* ---------- 그리기 ---------- */
 g.imageSmoothingEnabled=false;
@@ -541,7 +546,8 @@ function bigBell(r){const{x,y}=r,k=r.r/r.m,f=1-k;glow(x,y,r.r*1.05,P.c,.45*f);gl
   for(let i=0;i<10;i++){const a=i*.628-r.r*.012,q=r.r*.86,c=Math.round(x+Math.cos(a)*q),d=Math.round(y+Math.sin(a)*q);circ(g,c,d,2.2,FIVE[i%5]);rect(g,P.w,c-1,d-1,1,1)}
   const z=(1.1+ease(k*2)*1.5),sw=Math.sin(r.r*.09)*.22*f,al=Math.min(1,f*1.1)*.62;if(al>.03){g.save();g.translate(x,y-6);g.rotate(sw);g.scale(z,z);g.globalAlpha=al;circ(g,0,-17,3.5,P.y);circ(g,0,-17,1.6,P.k);poly(g,P.C,-9,-14,9,-14,12,8,15,13,-15,13,-12,8);poly(g,P.c,-7,-13,-2,-13,-4,11,-11,11);rect(g,P.y,-10,-10,20,2);rect(g,P.y,-13,8,26,2);for(const a of[-5,0,5])for(const b of[-5,-1])circ(g,a,b,1.1,P.y);circ(g,0,4,3,P.o);circ(g,0,4,1.2,P.w);circ(g,-sw*20,16,2.6,P.o);g.restore()}}
 const shipForm=()=>G.sub.lv==6?FORM[G.sub.id]:G.p.pow==5?FORM[7]:SHIP;
-function drawShip(p,wp){const s=shipForm(),max=s!=SHIP,dx=p.x-(p.lx??p.x);p.bk=clamp((p.bk||0)*.8+dx*.2,-2,2);p.lx=p.x;const im=Math.abs(p.bk)>.7?s.bank:s,x=Math.round(p.x),y=Math.round(p.y),c=G.sub.lv==6?WC[G.sub.id]:P.y,safe=p.inv>3&&!(G.clear>=CL.song);
+const tiltLv=p=>p.tl||0;
+function drawShip(p,wp){const s=shipForm(),max=s!=SHIP,n=tiltLv(p),im=s.bank[n+3],x=Math.round(p.x),y=Math.round(p.y),c=G.sub.lv==6?WC[G.sub.id]:P.y,safe=p.inv>3&&!(G.clear>=CL.song);
   if(max)glow(x,y,25+Math.sin(G.f*.12)*3,c,.42);const fl=5+(G.f>>1)%3*1.5+wp*10;for(const o of max?[-4,4]:[0]){glow(x+o,y+11,7+wp*5,P.o,.7);poly(g,P.o,x+o-2,y+8,x+o+2,y+8,x+o,y+9+fl);poly(g,P.w,x+o-1,y+8,x+o+1,y+8,x+o,y+8+fl*.55)}
   if(safe){const end=p.inv<50;g.globalAlpha=.42+.16*Math.sin(G.f*(end?.45:.16))}spr(im,x,y);g.globalAlpha=1;
   if(safe){const R=(max?21:16)+Math.sin(G.f*.15),k=Math.min(1,p.inv/180);glow(x,y,R*1.5,P.c,.3);g.fillStyle=P.c+'22';g.beginPath();g.arc(x,y,R,0,7);g.fill();ringPx(x,y,R,P.b);for(let i=0;i<R*6*k;i++){const a=-1.571+i/(R*6)*6.283;g.fillStyle=P.w;g.fillRect(Math.round(x+Math.cos(a)*R),Math.round(y+Math.sin(a)*R),1,1)}circ(g,x-R*.45,y-R*.5,1.8,P.w)}
@@ -565,7 +571,7 @@ function draw(){const tt=state=='title';cvSize(tt?2:1);if(tt){drawTitle();return
   for(const i of G.it){const x=Math.round(i.x),y=Math.round(i.y+Math.sin(i.t*.1)*1.5),c=i.w?WC[i.id]:P.y;glow(x,y,17+Math.sin(i.t*.15)*3,c,.6);
     if(i.w){rect(g,P.k,x-9,y-8,18,16);rect(g,P.k,x-8,y-9,16,18);rect(g,c,x-8,y-8,16,16);rect(g,'#0c0f1c',x-7,y-7,14,14);g.drawImage(ICON[i.id],x-7,y-7);rect(g,P.k,x+3,y+3,6,8);text(i.id,x+4,y+4,P.w)}
     else{circ(g,x,y,8,P.k);circ(g,x,y,7,P.o);circ(g,x-1,y-1,5.5,P.y);text('P',x-3,y-5,P.R,2);circ(g,x-4,y-4,1.2,P.w)}}
-  if(!cl)for(const e of G.es)if(e.k!='j'&&!e.wait)shadow(SPR[e.d.s],e.x,e.y);if(G.boss){const b=G.boss;if(!b.hide&&!b.rot)shadow((b.mid?MID:BOSS)[G.stage],b.x,b.y,1.5);for(const u of b.u||[])shadow(u.s,u.x,u.y,1.3)}if(!p.dead)shadow(shipForm(),p.x,p.y);
+  if(!cl)for(const e of G.es)if(e.k!='j'&&!e.wait)shadow(SPR[e.d.s],e.x,e.y);if(G.boss){const b=G.boss;if(!b.hide&&!b.rot)shadow((b.mid?MID:BOSS)[G.stage],b.x,b.y,1.5);for(const u of b.u||[])shadow(u.s,u.x,u.y,1.3)}if(!p.dead)shadow(shipForm().bank[tiltLv(p)+3],p.x,p.y);
   for(const e of G.es)if(e.k!='j'&&!e.wait){const t=G.f+(e.i||0)*9,s=SPR[e.d.s];
     if(e.k=='k')for(let i=0;i<7;i++)rect(g,[P.r,P.y,P.b][i%3],Math.round(e.x+Math.sin(t*.18-i*.7)*i*.6),Math.round(e.y+7+i*2),2,2);
     if(e.k=='l')glow(e.x,e.y,13+Math.sin(t*.13)*2,P.o,.55);if(e.k=='a'){glow(e.x,e.y-7,6,P.r,.7);rect(g,P.y,Math.round(e.x),Math.round(e.y)-9-(t>>1)%3,1,4)}
