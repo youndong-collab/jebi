@@ -404,9 +404,9 @@ function fire(inp){const p=G.p,l=p.pow;if(p.cd)p.cd--;if(p.scd)p.scd--;
     if(!p.scd&&G.pb.filter(b=>b.k==6).length<A(2,2,3,3,4,5)){p.scd=A(16,15,13,12,11,9);sfx('feather');const z=12+v*1.7;B(p.x,p.y-8,v>2?((G.f>>3)%3-1)*.7:0,-4.3*SK,A(1.5,2,2.2,2.7,3,3.4),{k:6,w:z,h:z,life:150,hit:new Set,cut:MX?99:0})}return}
   if(!p.scd){w.am--;
     if(w.id==1){p.scd=20;sfx('feather');const n=A(2,2,3,3,4,5);for(let i=0;i<n;i++)B(p.x,p.y,(i-(n-1)/2)*1.6,-1.5,A(1.7,2.1,1.8,2.2,2.1,2.3),{k:1,w:9,h:9,life:130,cut:MX?2:0})}
-    if(w.id==3){p.scd=24;sfx('zap');let c={x:p.x,y:p.y-8};const ts=targets(),pts=[c];for(let i=0;i<A(2,2,3,4,5,6)&&ts.length;i++){ts.sort((a,b)=>(a.x-c.x)**2+(a.y-c.y)**2-(b.x-c.x)**2-(b.y-c.y)**2);c=ts.shift();pts.push({x:c.x,y:c.y});dmg(c,A(4,5,5.6,6.4,7.4,9))}if(pts.length<2)pts.push({x:p.x+rnd(12,-12),y:0});if(MX)for(const q of G.eb)for(let i=1;i<pts.length;i++){const a=pts[i-1],c=pts[i],L=(c.x-a.x)**2+(c.y-a.y)**2||1,k=clamp(((q.x-a.x)*(c.x-a.x)+(q.y-a.y)*(c.y-a.y))/L,0,1);if((q.x-a.x-(c.x-a.x)*k)**2+(q.y-a.y-(c.y-a.y)*k)**2<170)q.dead=1}G.bolts.push({pts,t:9,z:v>2?3:2})}
+    if(w.id==3){p.scd=24;sfx('zap');let c={x:p.x,y:p.y-8};const ts=targets(),pts=[c];for(let i=0;i<A(2,2,3,4,5,6)&&ts.length;i++){ts.sort((a,b)=>(a.x-c.x)**2+(a.y-c.y)**2-(b.x-c.x)**2-(b.y-c.y)**2);c=ts.shift();pts.push({x:c.x,y:c.y});dmg(c,A(3,3.75,4.2,4.8,5.55,6.75))}if(pts.length<2)pts.push({x:p.x+rnd(12,-12),y:0});if(MX)for(const q of G.eb)for(let i=1;i<pts.length;i++){const a=pts[i-1],c=pts[i],L=(c.x-a.x)**2+(c.y-a.y)**2||1,k=clamp(((q.x-a.x)*(c.x-a.x)+(q.y-a.y)*(c.y-a.y))/L,0,1);if((q.x-a.x-(c.x-a.x)*k)**2+(q.y-a.y-(c.y-a.y)*k)**2<170)q.dead=1}G.bolts.push({pts,t:13,z:v>2?3:2})}
     if(w.id==4){p.scd=22;sfx('wave');const d=A(3.6,4.6,5.6,6.8,8,9),z=A(28,34,40,46,52,58);B(p.x,p.y-8,0,-3.2,d,{k:4,w:z,h:MX?24:8,th:MX?3:1,cut:MX?99:0,hit:new Set});if(v==5)for(const q of[-1,1])B(p.x+q*14,p.y,q*1.5,-2.9,d*.5,{k:4,w:28,h:14,th:2,cut:99,hit:new Set})}
-    if(w.id==5){p.scd=5;w.am+=.8;sfx('flame');for(let i=0;i<A(2,2,3,3,4,5);i++)B(p.x+rnd(3+v,-3-v),p.y-10,rnd(1.2+v*.1,-1.2-v*.1),-rnd(4,2.8),A(.8,1,.85,1,.95,.95),{k:5,w:11,h:11,life:(30+v*3)*SK|0,l0:(30+v*3)*SK|0,cut:MX?99:0,hit:new Set})}
+    if(w.id==5){p.scd=5;w.am+=.8;sfx('flame');for(let i=0;i<A(2,2,3,3,4,5);i++)B(p.x+rnd(3+v,-3-v),p.y-10,rnd(1.2+v*.1,-1.2-v*.1),-rnd(4,2.8),A(.64,.8,.68,.8,.76,.76),{k:5,w:11,h:11,life:(30+v*3)*SK|0,l0:(30+v*3)*SK|0,cut:MX?99:0,hit:new Set})}
     if(w.id==6){p.scd=A(80,76,72,68,64,58);w.am-=2;sfx('bell');G.rings.push({x:p.x,y:p.y,r:6,m:A(86,100,115,130,148,175)*SK,v:(2.6+v*.12)*SK,bell:A(5,6,7,8,9,11),mx:MX,hit:new Set});if(MX){G.shake=8;for(let i=0;i<45;i++){const a=i/45*6.283;G.fx.push({x:p.x+Math.cos(a)*12,y:p.y+Math.sin(a)*12,vx:Math.cos(a)*(2.5+i%4),vy:Math.sin(a)*(2.5+i%4),t:46,c:FIVE[i%5],s:2+i%2})}}}}
   }
 const BP={ // 보스 기본 탄막 : 모두 보스 몸에서 나온다
@@ -525,7 +525,8 @@ function step(inp){const p=G.p;if(G.dev)inp={...inp,f:inp.f||dv.f,x:inp.x||dv.x}
     b.x+=b.vx;b.y+=b.vy;if(b.x<-4||b.x>W+4||b.y<-6||b.y>H+4)b.dead=1;else if(!p.dead&&near(b,p,b.big?7:3,b.big?7:3.8)){if(!p.inv)b.dead=1;die()}}
   for(const i of G.it){i.t++;i.y+=.6*SK;if(G.clear){i.x+=(p.x-i.x)*.08;i.y+=(p.y-i.y)*.08}i.x+=Math.sin(i.t/25)*.5;if(i.w&&i.t%70==0)i.id=(i.id+1)%7;if(i.y>H+8)i.dead=1;if(!p.dead&&near(i,p,14,14)){i.dead=1;sfx('item');add(500);if(i.w)takeSub(i.id);else takeP()}}
   for(const r of G.rings){r.r+=r.v;if(r.bell){for(const b of G.eb)if((b.x-r.x)**2+(b.y-r.y)**2<r.r*r.r){b.dead=1;add(10)}for(const e of targets())if(!r.hit.has(e)&&(e.x-r.x)**2+(e.y-r.y)**2<(r.r+8)**2){r.hit.add(e);dmg(e,r.bell*2)}}if(r.r>r.m)r.dead=1}
-  for(const f of G.fx){f.x+=f.vx;f.y+=f.vy;f.vx*=.95;f.vy*=.95;if(--f.t<=0)f.dead=1}for(const b of G.bolts)if(!--b.t)b.dead=1;
+  for(const f of G.fx){f.x+=f.vx;f.y+=f.vy;f.vx*=.95;f.vy*=.95;if(--f.t<=0)f.dead=1}for(const b of G.bolts){if(!p.dead){b.pts[0].x=p.x;b.pts[0].y=p.y-8}if(!--b.t)b.dead=1} // 줄기가 남아 있는 동안 시작점은 기체를 따라간다
+ 
   for(const k of['es','eb','pb','it','rings','fx','bolts'])G[k]=G[k].filter(o=>!o.dead)
   p.bk=p.dead?0:clamp((p.bk||0)+(clamp((p.x-(p.lx??p.x))/1.6,-2.2,2.2)-(p.bk||0))*.15,-1,1);p.lx=p.x;if(Math.abs(p.bk*3-(p.tl||0))>.68)p.tl=Math.round(p.bk*3)} // 경계에서 그림이 떨리지 않게 여유를 둔다
 
