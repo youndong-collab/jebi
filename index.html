@@ -348,7 +348,7 @@ const STAGES=[
  {n:'별바다',song:'C',g:0,w:['a8r t4h b1h l6c m9d t5s k9v b1h a9r l6h t5d m9c b1h a9r t6h k9d l7s m9s b1h a12r t6c','t6c a12r b1h m10d l8s t6h k10d b1h a12r m11c l8h t7s b1h k11v a13r t7d m12s l8c a14r']}];
 const WN=['SPIN','WING','MOON','BOLT','WAVE','FIRE','BELL'],WC=['#a8e070','#58c060','#f4f4e4','#f8d048','#4890f0','#f08830','#60e0d8'];
 let tNew=1,state='title',G={},hi=0;try{hi=+localStorage.getItem('jebi-hi')||0}catch{}
-function newGame(stage=0,ph=0){G={score:0,lives:4,next:15000,stage,loop:0,T:10,p:{x:104,y:180*YK,inv:120,pow:0,cd:0,scd:0,dead:0},sub:{id:1,lv:1,am:40},f:0};startStage(ph)}
+function newGame(stage=0,ph=0){G={score:0,lives:4,next:15000,stage,loop:0,T:10,p:{x:104,y:180*YK,inv:120,pow:0,cd:0,scd:0,dead:0},sub:{id:0,lv:1,am:0},f:0};startStage(ph)}
 const stageSong=()=>play(STAGES[G.stage].song,G.ph*2,1+G.ph*.06);
 function startStage(ph=0){Object.assign(G,{ph,mix:ph,wt:60,bw:0,st:0,wi:0,es:[],eb:[],pb:[],it:[],fx:[],boss:null,bossT:0,clear:0,lz:[],scroll:G.scroll||0,bolts:[],rings:[],sinceItem:0,shake:0,itemN:G.itemN||0});G.p.inv=120;
   const s=STAGES[G.stage];G.waves=s.w[ph].split(' ');stageSong();G.msg=G.loop&&!G.stage&&!ph?`ROUND ${G.loop+1}`:`STAGE ${G.stage+1}-${ph+1}`;G.msgT=130}
